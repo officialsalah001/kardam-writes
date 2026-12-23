@@ -2,58 +2,76 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Kardam Writes Videos | News, Sports, Technology & Interviews</title>
+  <title>Kardam Writes Videos | News, Sports, Technology &amp; Interviews</title>
 
-  <meta name="description"
-    content="Watch the latest videos from Kardam Writes including news, politics, sports, technology, education, interviews and discussions.">
+  <meta name="description" content="Watch the latest videos from Hamza S.S Kardam Writes including news, politics, sports, technology, education, interviews and discussions.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0b1730">
 
-  <link rel="canonical"
-    href="https://officialsalah001.github.io/kardam-writes/videos.html">
-
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b1730' stroke='%23d7aa55' stroke-width='4'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='34' font-weight='700' fill='%23d7aa55'%3EK%3C/text%3E%3C/svg%3E">
+  <link rel="canonical" href="https://officialsalah001.github.io/kardam-writes/videos.html">
   <link rel="stylesheet" href="style.css">
 
   <style>
     .videos-page {
-      max-width: 1200px;
-      margin: auto;
-      padding: 30px 16px 60px;
+      width: min(1120px, 92%);
+      margin: 48px auto 80px;
     }
 
     .videos-header {
       text-align: center;
-      margin-bottom: 30px;
+      margin-bottom: 32px;
     }
 
     .videos-header h1 {
-      margin-bottom: 10px;
+      font: 700 clamp(32px, 5vw, 44px)/1.15 'Playfair Display', Georgia, serif;
+      margin: 8px 0 12px;
+      color: var(--n);
     }
 
     .videos-header p {
-      opacity: .8;
+      color: var(--m);
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .video-filters {
+      justify-content: center;
+      margin-bottom: 28px;
     }
 
     .videos-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 22px;
     }
 
     .video-card {
       background: #fff;
+      border: 1px solid var(--l);
       border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 5px 20px rgba(0,0,0,.08);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .video-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
     }
 
     .video-media {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      background: #111;
+      background: #0b1730;
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .video-media iframe,
@@ -66,121 +84,407 @@
       display: block;
     }
 
+    .video-placeholder {
+      color: #d7aa55;
+      font-size: 42px;
+      text-align: center;
+    }
+
     .video-content {
-      padding: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
     }
 
     .video-content h2 {
-      font-size: 19px;
-      margin: 0 0 10px;
+      font: 600 19px/1.35 'Playfair Display', Georgia, serif;
+      margin: 8px 0 10px;
+      color: var(--n);
     }
 
     .video-description {
-      color: #666;
+      color: var(--m);
+      font-size: 13.5px;
       line-height: 1.6;
-      margin-bottom: 12px;
+      margin: 0 0 16px;
+      flex: 1;
     }
 
     .video-category {
       display: inline-block;
-      font-size: 13px;
-      padding: 5px 10px;
-      border-radius: 20px;
-      background: #f1f1f1;
-      margin-bottom: 10px;
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--c);
+      color: var(--g-dark);
+    }
+
+    .video-meta {
+      font-size: 11.5px;
+      color: #6b7588;
+      margin-bottom: 12px;
     }
 
     .watch-btn {
-      display: inline-block;
-      padding: 10px 15px;
-      border-radius: 8px;
-      background: #111;
-      color: white;
-      text-decoration: none;
-      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 10px 16px;
+      border-radius: 7px;
+      background: var(--n);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-top: auto;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     .watch-btn:hover {
-      opacity: .85;
+      background: var(--g);
+      color: var(--n);
     }
 
-    .loading,
-    .empty,
-    .error {
+    .state-box {
       text-align: center;
-      padding: 40px 15px;
+      padding: 44px 24px;
       grid-column: 1 / -1;
+      background: var(--c);
+      border: 1px dashed #d5cebf;
+      border-radius: 14px;
+      color: var(--m);
+    }
+
+    .state-box h2 {
+      font: 600 22px 'Playfair Display', Georgia, serif;
+      color: var(--n);
+      margin: 0 0 8px;
     }
 
     .channel-box {
       text-align: center;
-      margin-top: 45px;
-      padding: 30px 20px;
-      border-radius: 14px;
-      background: #f5f5f5;
+      margin-top: 48px;
+      padding: 36px 24px;
+      border-radius: 16px;
+      background: var(--n);
+      color: #fff;
     }
 
-    .channel-box a {
-      display: inline-block;
-      margin-top: 12px;
-      padding: 12px 20px;
-      background: #d00;
+    .channel-box h2 {
+      font: 700 28px 'Playfair Display', Georgia, serif;
+      margin: 0 0 10px;
       color: #fff;
-      text-decoration: none;
+    }
+
+    .channel-box p {
+      color: #ccd5e3;
+      max-width: 520px;
+      margin: 0 auto 20px;
+    }
+
+    .yt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      background: #cc0000;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
       border-radius: 8px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .yt-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
     }
   </style>
 </head>
 
 <body>
 
-  <header>
-    <nav>
+<header>
+  <div class="wrap nav">
+
+    <a class="logo" href="index.html">
+      <i>K</i>
+      <span>Hamza S.S<small>KARDAM WRITES</small></span>
+    </a>
+
+    <button id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">☰</button>
+
+    <nav id="nav" aria-label="Main navigation">
       <a href="index.html">Home</a>
-      <a href="articles.html">Articles</a>
-      <a href="videos.html">Videos</a>
+      <a href="index.html#articles">Articles</a>
+      <a href="index.html#categories">Categories</a>
+      <a href="index.html#business">Business</a>
+      <a href="videos.html" class="active" aria-current="page">Videos</a>
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
     </nav>
-  </header>
 
-  <main class="videos-page">
+    <a class="wa" href="https://wa.me/2347077777636" target="_blank" rel="noopener noreferrer">WhatsApp</a>
 
-    <section class="videos-header">
-      <h1>Latest Videos</h1>
-      <p>
-        Watch the latest news, sports, technology, interviews and discussions
-        from Kardam Writes.
-      </p>
-    </section>
+  </div>
+</header>
 
-    <section id="videosGrid" class="videos-grid">
-      <div class="loading">
-        Loading videos...
-      </div>
-    </section>
+<main class="videos-page">
 
-    <section class="channel-box">
-      <h2>Follow Kardam Writes</h2>
-      <p>
-        Watch more videos and follow our latest updates on YouTube.
-      </p>
-
-      <a
-        href="https://www.youtube.com/@H.SKARDAM_TV"
-        target="_blank"
-        rel="noopener noreferrer">
-        Visit YouTube Channel
-      </a>
-    </section>
-
-  </main>
-
-  <footer>
+  <section class="videos-header">
+    <label style="display:block;font-size:10.5px;letter-spacing:2px;color:var(--g-dark);font-weight:700">KARDAM TV &amp; MEDIA</label>
+    <h1>Latest Videos</h1>
     <p>
-      © <span id="year"></span> Kardam Writes. All rights reserved.
+      Watch the latest news, sports, technology, interviews and discussions
+      from Hamza S.S Kardam Writes.
     </p>
-  </footer>
+  </section>
 
-  <!-- Supabase -->
-  <script src="https://cdn.jsdelivr.net/npm
+  <div class="filters video-filters" id="videoFilters" role="group" aria-label="Filter videos by category">
+    <button type="button" class="active" data-vfilter="all">All</button>
+    <button type="button" data-vfilter="news">📰 News</button>
+    <button type="button" data-vfilter="politics">🏛️ Politics</button>
+    <button type="button" data-vfilter="sports">⚽ Sports</button>
+    <button type="button" data-vfilter="technology">💻 Fasaha</button>
+    <button type="button" data-vfilter="education">📚 Ilimi</button>
+    <button type="button" data-vfilter="history">📜 Tarihi</button>
+    <button type="button" data-vfilter="lifestyle">🌍 Rayuwa</button>
+    <button type="button" data-vfilter="business">💼 Business</button>
+    <button type="button" data-vfilter="opinion">💭 Opinion</button>
+    <button type="button" data-vfilter="interviews">🎤 Interviews</button>
+  </div>
+
+  <section id="videosGrid" class="videos-grid" aria-live="polite">
+    <div class="state-box">
+      <p>Loading videos...</p>
+    </div>
+  </section>
+
+  <section class="channel-box">
+    <h2>Follow Kardam Writes on YouTube</h2>
+    <p>
+      Kalli sabbin bidiyoyin labarai, wasanni, fasaha, ilimi da hirarraki a tasharmu ta YouTube.
+    </p>
+    <a class="yt-btn" href="https://www.youtube.com/@H.SKARDAM_TV" target="_blank" rel="noopener noreferrer">
+      ▶ Visit @H.SKARDAM_TV
+    </a>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap sub-footer">
+    <p>© <span id="year"></span> Hamza S.S Kardam Writes. All rights reserved.</p>
+    <p>
+      <a href="index.html">Home</a> ·
+      <a href="index.html#articles">Articles</a> ·
+      <a href="about.html">About</a> ·
+      <a href="contact.html">Contact</a> ·
+      <a href="privacy-policy.html">Privacy Policy</a> ·
+      <a href="terms.html">Terms</a>
+    </p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase-client.js"></script>
+<script src="script.js"></script>
+<script>
+(function () {
+  const grid = document.getElementById('videosGrid');
+  const filterButtons = [...document.querySelectorAll('[data-vfilter]')];
+  let allVideos = [];
+  let activeCategory = 'all';
+
+  function esc(value) {
+    return String(value ?? '').replace(/[&<>'"]/g, (ch) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      "'": '&#39;',
+      '"': '&quot;'
+    }[ch]));
+  }
+
+  function safeUrl(value) {
+    const raw = String(value || '').trim();
+    return /^https?:\/\//i.test(raw) ? raw : '';
+  }
+
+  function getYouTubeId(url) {
+    try {
+      const parsed = new URL(url);
+      if (parsed.hostname.includes('youtu.be')) {
+        return parsed.pathname.slice(1).split('/')[0];
+      }
+      if (parsed.hostname.includes('youtube.com')) {
+        if (parsed.searchParams.get('v')) return parsed.searchParams.get('v');
+        const parts = parsed.pathname.split('/').filter(Boolean);
+        if (['embed', 'shorts', 'live'].includes(parts[0]) && parts[1]) {
+          return parts[1];
+        }
+      }
+    } catch (e) {
+      return '';
+    }
+    return '';
+  }
+
+  function categoryLabel(cat) {
+    const labels = {
+      news: '📰 News / Labarai',
+      politics: '🏛️ Politics / Siyasa',
+      sports: '⚽ Sports / Wasanni',
+      technology: '💻 Fasaha / Technology',
+      education: '📚 Ilimi / Education',
+      history: '📜 Tarihi / History',
+      lifestyle: '🌍 Rayuwa / Lifestyle',
+      business: '💼 Business / Kasuwanci',
+      opinion: "💭 Opinion / Ra'ayi",
+      interviews: '🎤 Interviews / Hirarraki'
+    };
+    return labels[cat] || cat || 'Video';
+  }
+
+  function formatDate(date) {
+    if (!date) return '';
+    try {
+      const d = new Date(date);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function renderMedia(video) {
+    const videoUrl = safeUrl(video.video_url);
+    const thumbUrl = safeUrl(video.thumbnail_url);
+    const ytId = getYouTubeId(videoUrl);
+
+    if (ytId) {
+      return `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}" title="${esc(video.title || 'Video')}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    }
+
+    if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(videoUrl)) {
+      return `<video controls preload="metadata"${thumbUrl ? ` poster="${esc(thumbUrl)}"` : ''}><source src="${esc(videoUrl)}"></video>`;
+    }
+
+    if (thumbUrl) {
+      return `<img src="${esc(thumbUrl)}" alt="${esc(video.title || 'Video thumbnail')}" loading="lazy">`;
+    }
+
+    return `<div class="video-placeholder" aria-hidden="true">▶</div>`;
+  }
+
+  function showMessage(title, message) {
+    grid.innerHTML = `
+      <div class="state-box">
+        <h2>${esc(title)}</h2>
+        <p>${esc(message)}</p>
+        <p style="margin-top:16px">
+          <a class="yt-btn" href="https://www.youtube.com/@H.SKARDAM_TV" target="_blank" rel="noopener noreferrer">
+            ▶ Watch on YouTube
+          </a>
+        </p>
+      </div>
+    `;
+  }
+
+  function renderVideos() {
+    const filtered = allVideos.filter((v) => {
+      if (activeCategory === 'all') return true;
+      return String(v.category_slug || '').toLowerCase().trim() === activeCategory;
+    });
+
+    if (!filtered.length) {
+      showMessage(
+        allVideos.length ? 'No videos in this category' : 'Videos coming soon',
+        allVideos.length
+          ? 'Try selecting “All” to browse other published videos.'
+          : 'Visit our YouTube channel @H.SKARDAM_TV to watch our latest videos and updates.'
+      );
+      return;
+    }
+
+    grid.innerHTML = filtered.map((video) => {
+      const url = safeUrl(video.video_url);
+      const cat = String(video.category_slug || '').toLowerCase().trim();
+      const dateStr = formatDate(video.created_at);
+      const viewsNum = Number(video.views);
+      const meta = [dateStr, Number.isFinite(viewsNum) && viewsNum > 0 ? `👁️ ${viewsNum.toLocaleString()} views` : '']
+        .filter(Boolean)
+        .join(' • ');
+
+      return `
+        <article class="video-card" data-cat="${esc(cat)}">
+          <div class="video-media">${renderMedia(video)}</div>
+          <div class="video-content">
+            <span class="video-category">${esc(categoryLabel(cat))}</span>
+            <h2>${esc(video.title || 'Untitled Video')}</h2>
+            ${meta ? `<div class="video-meta">${esc(meta)}</div>` : ''}
+            ${video.description ? `<p class="video-description">${esc(video.description)}</p>` : ''}
+            ${url ? `<a class="watch-btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Watch Video →</a>` : ''}
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      filterButtons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCategory = btn.dataset.vfilter || 'all';
+      renderVideos();
+    });
+  });
+
+  async function loadVideos() {
+    if (!window.kardamSupabase) {
+      showMessage(
+        'Videos unavailable offline',
+        'Unable to connect right now. You can still watch all our videos on YouTube.'
+      );
+      return;
+    }
+
+    try {
+      const result = await window.kardamSupabase
+        .from('videos')
+        .select('id, title, description, video_url, thumbnail_url, category_slug, views, created_at')
+        .eq('status', 'published')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (result.error) {
+        console.error('Videos load error:', result.error);
+        showMessage(
+          'Unable to load videos',
+          'Please try again later or watch directly on our YouTube channel.'
+        );
+        return;
+      }
+
+      allVideos = result.data || [];
+      renderVideos();
+    } catch (error) {
+      console.error('Videos page error:', error);
+      showMessage(
+        'Unable to load videos',
+        'Please check your internet connection or watch directly on our YouTube channel.'
+      );
+    }
+  }
+
+  loadVideos();
+})();
+</script>
+
+</body>
+</html>

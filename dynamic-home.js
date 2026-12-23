@@ -1,13 +1,12 @@
 (function () {
   const sb = window.kardamSupabase;
-
   const cards = document.getElementById("cards");
   const none = document.getElementById("none");
 
   if (!cards) return;
 
   if (!sb) {
-    console.error("Kardam Writes: Supabase connection not available.");
+    console.warn("Kardam Writes: Supabase connection not available; showing starter cards.");
     return;
   }
 
@@ -21,6 +20,30 @@
         '"': "&quot;"
       }[char];
     });
+  }
+
+  function safeUrl(value) {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    if (/^https?:\/\//i.test(raw) || (/^[a-zA-Z0-9._\-\/]+$/.test(raw) && !raw.startsWith("//"))) {
+      return raw;
+    }
+    return "";
+  }
+
+  function formatDate(date) {
+    if (!date) return "";
+    try {
+      const parsed = new Date(date);
+      if (Number.isNaN(parsed.getTime())) return "";
+      return parsed.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+    } catch (e) {
+      return "";
+    }
   }
 
   function getCategoryLabel(category) {
@@ -39,15 +62,14 @@
     return labels[category] || category || "Article";
   }
 
-  function imageHTML(article) {
-    const image = String(article.image_url || "").trim();
+  function imageHTML(article, category) {
+    const image = safeUrl(article.image_url);
+    const badge = esc(String(category || "ARTICLE").toUpperCase());
 
     if (!image) {
       return `
         <div class="dynamic-placeholder">
-          <span>${esc(
-            String(article.category_slug || "ARTICLE").toUpperCase()
-          )}</span>
+          <span>${badge}</span>
         </div>
       `;
     }
@@ -58,26 +80,16 @@
         src="${esc(image)}"
         alt="${esc(article.title || "Article image")}"
         loading="lazy"
-        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
       >
-
       <div class="dynamic-image-fallback">
-        <span>${esc(
-          String(article.category_slug || "ARTICLE").toUpperCase()
-        )}</span>
+        <span>${badge}</span>
       </div>
     `;
   }
 
   function renderArticles(data) {
     if (!data || !data.length) {
-      cards.innerHTML = "";
-      
-      if (none) {
-        none.hidden = false;
-        none.textContent = "No published articles found.";
-      }
-
+      // Keep starter cards visible if database has no published articles yet
       return;
     }
 
@@ -86,52 +98,56 @@
     }
 
     cards.innerHTML = data.map(function (article) {
-      const category = String(
-        article.category_slug || ""
-      ).toLowerCase().trim();
+      const category = String(article.category_slug || "").toLowerCase().trim();
+      const articleUrl = `article.html?id=${encodeURIComponent(article.id)}`;
+      const dateStr = formatDate(article.created_at);
+      const viewsNum = Number(article.views);
+      const viewsStr = Number.isFinite(viewsNum) && viewsNum > 0
+        ? `👁️ ${viewsNum.toLocaleString()}`
+        : "";
+
+      const metaParts = [];
+      if (dateStr) metaParts.push(`<span>${esc(dateStr)}</span>`);
+      if (viewsStr) metaParts.push(`<span>${esc(viewsStr)}</span>`);
+      const metaHTML = metaParts.length
+        ? `<div class="card-meta">${metaParts.join("<span>•</span>")}</div>`
+        : "";
 
       return `
-        <article
-          data-cat="${esc(category)}"
-          class="article-card"
-        >
-
-          <div class="pic dynamic-pic">
-            ${imageHTML(article)}
-
-            <div class="dynamic-image-fallback">
-              <span>${esc(
-                String(category || "ARTICLE").toUpperCase()
-              )}</span>
-            </div>
-          </div>
+        <article data-cat="${esc(category)}" class="article-card">
+          <a href="${articleUrl}" class="pic dynamic-pic" aria-label="${esc(article.title || "Read article")}">
+            ${imageHTML(article, category)}
+          </a>
 
           <div class="pad">
-
-            <small>
-              ${esc(getCategoryLabel(category))}
-            </small>
+            <small>${esc(getCategoryLabel(category))}</small>
 
             <h3>
-              ${esc(article.title || "Untitled Article")}
+              <a href="${articleUrl}">${esc(article.title || "Untitled Article")}</a>
             </h3>
 
-            <p>
-              ${esc(article.excerpt || "")}
-            </p>
+            ${metaHTML}
 
-            <a
-              href="article.html?id=${encodeURIComponent(article.id)}"
-              class="read"
-            >
-              Read article →
-            </a>
+            <p>${esc(article.excerpt || "")}</p>
 
+            <div class="card-footer">
+              <a href="${articleUrl}" class="read">Read article →</a>
+            </div>
           </div>
-
         </article>
       `;
     }).join("");
+
+    // Wire image error fallbacks cleanly without inline JS handlers
+    cards.querySelectorAll(".dynamic-article-image").forEach(function (img) {
+      img.addEventListener("error", function () {
+        img.style.display = "none";
+        const fallback = img.nextElementSibling;
+        if (fallback && fallback.classList.contains("dynamic-image-fallback")) {
+          fallback.style.display = "flex";
+        }
+      });
+    });
 
     if (window.renderHomeCards) {
       window.renderHomeCards();
@@ -142,41 +158,21 @@
     try {
       const result = await sb
         .from("articles")
-        .select(`
-          id,
-          title,
-          slug,
-          excerpt,
-          category_slug,
-          image_url,
-          views,
-          created_at
-        `)
+        .select("id, title, slug, excerpt, category_slug, image_url, views, created_at")
         .eq("status", "published")
-        .order("created_at", {
-          ascending: false
-        })
+        .order("created_at", { ascending: false })
         .limit(50);
 
       if (result.error) {
-        console.error(
-          "Kardam Writes article loading error:",
-          result.error
-        );
-
+        console.error("Kardam Writes article loading error:", result.error);
         return;
       }
 
       renderArticles(result.data || []);
-
     } catch (error) {
-      console.error(
-        "Kardam Writes homepage error:",
-        error
-      );
+      console.error("Kardam Writes homepage error:", error);
     }
   }
 
   loadArticles();
-
 })();
